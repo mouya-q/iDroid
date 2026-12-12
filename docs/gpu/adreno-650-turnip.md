@@ -34,11 +34,20 @@ is missing, rather than silently producing a CPU-only build.
 - Turnip is attempted first on `umi`; the system driver is attempted second.
 - The standard full phone Vulkan floor is required. The watch-only small floor is not used
   to qualify the Mi 10 phone path.
-- Turnip's safe mode, `TU_DEBUG=noubwc`, is the default. The system driver and Turnip may
-  disagree about UBWC's flag hint; keep Turnip uncompressed until the exact ROM has been
-  tested for clean composition.
+- A fresh `umi` install defaults to `TU_DEBUG=sysmem,noubwc`. Another Snapdragon 865 /
+  Adreno 650 Android target documented Linux 4.19.157 + KGSL + Turnip 26.2.4, but also
+  reported GPU hangs in sustained workloads with the upstream GMEM path; a separate patched
+  driver build using sysmem did not reproduce that hang. This is useful risk evidence, not
+  proof for iDroid or for this ROM:
+  https://gh.poscat.moe/xenophobentx/takedawn/blob/main/docs/android.md
+- Keep UBWC disabled until the exact ROM's Qualcomm driver and Turnip are verified to agree
+  about their compression flag hints. The other device's GMEM/sysmem finding is separate from
+  UBWC; both are kept conservative here for independent reasons.
 - If neither driver can create a device above the full runtime floor, Setup blocks and the
   boot path refuses to launch iOS. It never silently accepts CPU-only rendering on `umi`.
+- Existing saved Turnip preferences remain respected. Users who explicitly selected another
+  mode can still change it in Settings; the conservative sysmem mode is the fresh-install
+  default for `umi`.
 
 ## Physical-device validation
 
@@ -53,5 +62,8 @@ A driver name or Vulkan API version alone is not a pass. Preserve the following 
 6. A full iOS boot reaches SpringBoard, then survives repeated Home/app switches, scrolling,
    rotation, sleep/resume and sustained rendering without GPU loss or visual corruption.
 
-The Snapdragon 865 generation and Adreno 650 support in Turnip make this a technically
-credible target; they do not replace these iDroid-specific tests.
+Mesa's documentation lists Turnip as a Vulkan 1.3 driver for Adreno 6xx GPUs. An
+independent Android project has also reported Turnip 26.2.4 exposing Vulkan 1.3.354 on a
+Snapdragon 865 / Adreno 650 running Linux 4.19.157, with KGSL. Its workload-specific GPU-hang
+finding is why this profile begins in sysmem mode and requires a sustained burn-in before
+calling the target stable. Neither report replaces these iDroid-specific tests.
