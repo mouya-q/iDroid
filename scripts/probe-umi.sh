@@ -9,9 +9,8 @@ if [ -x /system/bin/getprop ] && [ -r /proc/cpuinfo ] && [ -n "$(/system/bin/get
     ROOTED=0
     [ "${1:-}" = --as-root ] && ROOTED=1
     if [ "$(id -u)" -ne 0 ] && [ "$ROOTED" -eq 0 ] && command -v su >/dev/null 2>&1; then
-        quote() { printf "'%s'" "$(printf "%s" "$1" | sed "s/'/'\\\\''/g")"; }
         BASH_BIN=$(command -v bash)
-        exec su -c "exec $(quote "$BASH_BIN") $(quote "$0") --as-root"
+        exec su -c "exec \"$BASH_BIN\" \"$0\" --as-root"
     fi
 
     section() {
@@ -29,7 +28,7 @@ if [ -x /system/bin/getprop ] && [ -r /proc/cpuinfo ] && [ -n "$(/system/bin/get
         ro.soc.model ro.build.version.release ro.build.version.sdk \
         ro.build.fingerprint ro.hardware.egl ro.hardware.vulkan
     do
-        printf '%-28s %s\\n' "$key" "$(/system/bin/getprop "$key")"
+        printf '%-28s %s\n' "$key" "$(/system/bin/getprop "$key")"
     done
 
     section "Linux kernel"
@@ -42,7 +41,7 @@ if [ -x /system/bin/getprop ] && [ -r /proc/cpuinfo ] && [ -n "$(/system/bin/get
     grep -m1 '^Features' /proc/cpuinfo
 
     section "KGSL device"
-    ls -lZ /dev/kgsl-3d0 /dev/kgsl-3d1 2>&1
+    ls -lZ /dev/kgsl-3d0 /dev/kgsl-3d1 2>&1 || true
     for f in \
         /sys/class/kgsl/kgsl-3d0/gpu_model \
         /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage \
@@ -51,7 +50,7 @@ if [ -x /system/bin/getprop ] && [ -r /proc/cpuinfo ] && [ -n "$(/system/bin/get
         /sys/class/kgsl/kgsl-3d0/devfreq/max_freq \
         /sys/class/kgsl/kgsl-3d0/devfreq/min_freq
     do
-        [ -r "$f" ] && printf '%s: %s\\n' "$f" "$(cat "$f" 2>/dev/null)"
+        [ -r "$f" ] && printf '%s: %s\n' "$f" "$(cat "$f" 2>/dev/null)"
     done
 
     section "Memory"
