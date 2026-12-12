@@ -27,17 +27,36 @@ Other Android devices retain the existing 390pt × 3 default.
 
 ## GPU adaptation
 
-The existing GPU host already tries the device's Vulkan driver first and the packaged Mesa
-Turnip driver second. Do not force Turnip merely because the device is an Adreno: the
-runtime's feature-floor check is authoritative, and a driver can expose different Vulkan
-extensions from another release on the same GPU.
+Hardware rendering is mandatory for this host profile. The CPU-only Core Animation path is
+not an acceptable fallback for the Mi 10's interactive desktop.
 
-For this device, capture the setup screen's **Graphics** result and its copied probe detail.
-The Turnip safe mode (`TU_DEBUG=noubwc`) remains the conservative default. Only change the
-UBWC mode after checking rendered output and the GPU host log for artifacts.
+Mesa documents Turnip as its Vulkan 1.3 driver for Adreno 6xx GPUs, which includes the Adreno
+650. iDroid therefore tries the package's Mesa Turnip/KGSL driver first on `umi`, then the
+Qualcomm system driver as a diagnostic fallback. This does not mean the whole iDroid Metal
+workload is already verified on the Adreno 650: the runtime's full Vulkan feature-floor check
+and the Metal regression suite still decide whether the driver is usable
+([Mesa Freedreno/Turnip documentation](https://docs.mesa3d.org/drivers/freedreno.html)).
 
-The Adreno 650 is a target to validate, not a claimed pass: the upstream compatibility notes
-do not list it among the GPUs already tested.
+Build the complete target stack and require Turnip to be included in the APK:
+
+```sh
+scripts/gpu-sources.sh
+scripts/build-gpu.sh umi
+IDROID_REQUIRE_TURNIP=1 scripts/build-apk.sh
+```
+
+The safe Turnip mode (`TU_DEBUG=noubwc`) remains the default to avoid UBWC disagreement
+between the system driver and Turnip. Do not enable UBWC until the display is checked for
+artifacts with the exact ROM's Qualcomm driver.
+
+The setup probe must pass the **full phone floor** (`Gpu.Probe.YES`); the watch-only
+apps-rendering floor is not sufficient. On `umi`, Setup blocks on a failed GPU probe and the
+boot path refuses to start iOS without a GPU host, rather than silently switching to CPU
+rendering. Keep `files/gpu-probe.log` and `files/gpu-host.log` for every failed attempt.
+
+A Linux 4.19 KGSL kernel may lack optional calibrated GPU timestamp support. iDroid's
+metal2vulkan patch series already treats missing calibration as untimed rendering; it must
+not be confused with a missing required Vulkan feature or a reason to accept CPU rendering.
 
 ## Android kernel gate
 
