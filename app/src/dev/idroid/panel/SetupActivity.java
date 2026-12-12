@@ -344,10 +344,14 @@ public final class SetupActivity extends Activity {
             }
             return;
         }
-        int what = gpu == Gpu.Probe.YES ? R.string.gpu_ok : gpu == Gpu.Probe.APPS ? R.string.gpu_apps
+        boolean required = Gpu.required(this);
+        boolean supported = gpu == Gpu.Probe.YES || (!required && gpu == Gpu.Probe.APPS);
+        int what = gpu == Gpu.Probe.YES ? R.string.gpu_ok
+                : required ? (gpu == Gpu.Probe.NO_HOST ? R.string.gpu_required_no_host : R.string.gpu_required_refused)
+                : gpu == Gpu.Probe.APPS ? R.string.gpu_apps
                 : gpu == Gpu.Probe.NO_HOST ? R.string.gpu_no_host : R.string.gpu_refused;
-        item(R.string.gpu_title, getString(what), gpu == Gpu.Probe.YES || gpu == Gpu.Probe.APPS ? GREEN : AMBER);
-        if (gpu != Gpu.Probe.YES && gpu != Gpu.Probe.APPS) {
+        item(R.string.gpu_title, getString(what), supported ? GREEN : required ? RED : AMBER);
+        if (!supported) {
             String detail = Gpu.probeDetail(this, gpu);
             text(body, detail, 14, GREY);
             Button copy = button(body, getString(R.string.gpu_copy), null);
@@ -356,6 +360,14 @@ public final class SetupActivity extends Activity {
                         ClipData.newPlainText(getString(R.string.gpu_title), detail));
                 copy.setText(R.string.phantom_copied);
             });
+            if (required) {
+                text(body, getString(R.string.gpu_required_body), 15, RED);
+                button(body, getString(R.string.retry), v -> {
+                    gpu = null;
+                    render();
+                });
+                next.setEnabled(false);
+            }
         }
     }
 
