@@ -45,9 +45,12 @@ scripts/build-gpu.sh umi
 IDROID_REQUIRE_TURNIP=1 scripts/build-apk.sh
 ```
 
-The safe Turnip mode (`TU_DEBUG=noubwc`) remains the default to avoid UBWC disagreement
-between the system driver and Turnip. Do not enable UBWC until the display is checked for
-artifacts with the exact ROM's Qualcomm driver.
+A fresh `umi` install starts Turnip with `TU_DEBUG=sysmem,noubwc`: sysmem is a conservative
+bring-up choice given a reported sustained-workload hang on another Snapdragon 865 / Adreno
+650 / Linux 4.19.157 target using upstream GMEM, while noubwc avoids compression-hint
+disagreement with the system driver. Existing explicit Settings choices remain respected.
+Do not enable UBWC until the display is checked for artifacts with the exact ROM's Qualcomm
+driver.
 
 The setup probe must pass the **full phone floor** (`Gpu.Probe.YES`); the watch-only
 apps-rendering floor is not sufficient. On `umi`, Setup blocks on a failed GPU probe and the
