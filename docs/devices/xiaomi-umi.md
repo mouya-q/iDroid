@@ -80,22 +80,28 @@ runtime probe and boot result, not a spoofed release string, decide what works.
 
 ## Collecting a host report
 
-From a computer with ADB enabled and the phone connected:
+From Termux on the phone, run:
+
+```sh
+bash scripts/probe-umi.sh
+```
+
+On-device mode automatically asks for Root (when available) and collects KGSL node
+permissions, GPU sysfs values, system Vulkan information and recent KGSL kernel messages.
+It does not require ADB.
+
+From a computer with ADB enabled, the same script still works:
 
 ```sh
 scripts/probe-umi.sh
-```
-
-Or select a particular device:
-
-```sh
 ANDROID_SERIAL=YOUR_SERIAL scripts/probe-umi.sh
 ```
 
 The report is read-only. It prints the ROM/device identity, live Linux release, CPU feature
-flags, memory/storage, display modes and Android's exposed graphics information. The app's
-own GPU probe is still required because it checks the exact Vulkan features requested by
-iDroid's translator.
+flags, memory, display modes, KGSL device access and Android's exposed graphics information.
+A system `vulkaninfo` result is only a baseline: the app's own GPU probe remains authoritative
+because it loads the packaged Turnip through the same app linker namespace as iDroid and
+checks the exact Vulkan features requested by its Metal translator.
 
 ## Validation still required on physical hardware
 
