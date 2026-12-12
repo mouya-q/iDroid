@@ -19,7 +19,7 @@ if [ "${IDROID_REQUIRE_TURNIP:-0}" = 1 ]; then
   for required in \
     build/gpu/host/bin/gpu-host \
     build/gpu/host/lib/libreims_vgpu.so \
-    build/gpu/dist/bin/reims-vgpu-compile \
+    build/gpu/host/bin/reims-vgpu-compile \
     build/gpu/bundle/reims-graphics.bundle/reims-graphics \
     build/gpu/driver/libvulkan_freedreno.so \
     build/gpu/driver/libidroid_vulkan.so; do
