@@ -14,8 +14,11 @@ Mesa documents Turnip as a Vulkan 1.3 driver for Adreno 6xx GPUs:
 https://docs.mesa3d.org/drivers/freedreno.html
 
 The driver is loaded through the existing `libadrenotools` / Vulkan shim path, not by
-replacing Android's system Vulkan loader. It remains inside the app's process and uses the
-KGSL device exposed by the running ROM.
+replacing Android's system Vulkan loader. It remains inside the app's ordinary process and
+uses the KGSL device exposed by the running ROM; Root is not required for the Turnip path on
+a normally configured Android device. Root is only a diagnostic/permission fallback if the
+ROM unusually denies the app access to `/dev/kgsl-3d0`. Do not run the GPU host as Root by
+default: its linker namespace and display relay are designed around the app process.
 
 ## Required build
 
