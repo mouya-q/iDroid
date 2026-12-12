@@ -44,6 +44,15 @@ final class Gpu {
     private Gpu() { }
 
     /**
+     * Xiaomi Mi 10 (umi) is a hardware-rendering target: a CPU-only boot is not usable
+     * for this device and must not be silently selected.
+     */
+    static boolean required(Context c) {
+        return "umi".equalsIgnoreCase(android.os.Build.DEVICE);
+    }
+
+
+    /**
      * Mesa's Turnip and what loads it (scripts/build-gpu.sh driver; gpu/README.md), where the
      * package carries them: the driver the host takes, through libidroid_vulkan.so and
      * libadrenotools (gpu-host --driver), where the device's own is below metal2vulkan's floor,
@@ -212,9 +221,13 @@ final class Gpu {
         boolean carried = carriesTurnip(c);
         boolean last = carried && home != null
                 && Kernel.lines(new File(home, DRIVER)).equals(java.util.Arrays.asList("turnip", stamp(c)));
+        // Adreno 650 is the target host GPU on umi. Try the packaged Turnip/KGSL path first
+        // even after a prior system-driver boot; keep Qualcomm's driver as the diagnostic
+        // fallback if Turnip cannot create a compatible Vulkan device.
+        boolean firstTurnip = carried && (required(c) || last);
         List<Boolean> order = new ArrayList<>();
-        order.add(last);
-        if (carried) order.add(!last);
+        order.add(firstTurnip);
+        if (carried) order.add(!firstTurnip);
         return order;
     }
 
