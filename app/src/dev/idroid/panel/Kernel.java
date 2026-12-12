@@ -98,6 +98,10 @@ final class Kernel {
             cmd.add("0");
         }
         java.util.List<String> gpu = Gpu.start(c, home, display);
+        if (Gpu.required(c) && gpu.isEmpty()) {
+            return launchFailed(c, boot, "Xiaomi Mi 10 requires hardware Vulkan rendering; CPU fallback is disabled",
+                    new IOException("No compatible GPU host. See files/gpu-host.log and files/gpu-probe.log."));
+        }
         cmd.addAll(gpu);
         if (device.ios() && gpu.isEmpty()) {
             // Drawn on the CPU, going Home from an app can abort backboardd ("found !=
