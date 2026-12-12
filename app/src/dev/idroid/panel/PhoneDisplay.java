@@ -4,8 +4,16 @@ package dev.idroid.panel;
 /** The phone's logical size and the pixels drawn per point, fixed for one boot. */
 final class PhoneDisplay {
     static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale";
-    static final int[] WIDTHS = {320, 346, 390, 460, 520};
+    static final int[] WIDTHS = {320, 346, 360, 390, 460, 520};
     final int points, scale, width, height;
+
+    /**
+     * Xiaomi Mi 10 (umi) has a 1080x2340 panel. 360 logical points at scale 3
+     * gives that native backing size; other phones keep the existing 390pt default.
+     */
+    static int recommendedWidth(String device) {
+        return "umi".equalsIgnoreCase(device) ? 360 : 390;
+    }
 
     PhoneDisplay(int requested, int quality) {
         int valid = 390;
