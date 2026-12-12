@@ -146,17 +146,18 @@ final class Setup {
     }
 
     /**
-     * The Linux release ikernel needs, as 5.x: 5.13 where the processor has pointer
-     * authentication (PR_PAC_SET_ENABLED_KEYS turns its keys off), 5.10 otherwise: what else
-     * ikernel uses is older (pidfd_getfd, 5.6, with a fallback). Unknown counts as 5.13:
-     * that is the version the fallback below needs. Not tried below 6.1.
+     * The project's tested baseline is Linux 5.10 without PAuth, or 5.13 with PAuth
+     * (PR_PAC_SET_ENABLED_KEYS turns its keys off). Xiaomi Mi 10 without PAuth may enter an
+     * explicitly experimental 4.19 path so its real host/GPU probes can decide what works;
+     * that is not a claim that 4.19 is generally supported. Not tried below 6.1.
      */
     static int kernelMinor(Boolean pauth) {
         return Boolean.FALSE.equals(pauth) ? 10 : 13;
     }
 
     static boolean kernelOk(Boolean pauth) {
-        if (Boolean.FALSE.equals(pauth)) return kernelVersionOk(kernelMinor(false));
+        if (Boolean.FALSE.equals(pauth))
+            return kernelVersionOk(kernelMinor(false)) || kernelExperimental(pauth);
         // 5.13+, or a kernel with the prctl backported (Android 5.10 GKI). No key is
         // selected, so this process's key state does not change.
         try {
@@ -167,6 +168,22 @@ final class Setup {
             // CPU: a non-PAuth 5.13 kernel passes this probe with EINVAL too. Keep the
             // version fallback there; a known-PAuth CPU with no prctl is a real failure.
             return pauth == null && kernelVersionOk(kernelMinor(true));
+        }
+    }
+
+    /** True only for the labelled Xiaomi Mi 10 4.19 bring-up path, not the tested baseline. */
+    static boolean kernelExperimental(Boolean pauth) {
+        if (!"umi".equalsIgnoreCase(Build.DEVICE) || !Boolean.FALSE.equals(pauth)) return false;
+        return kernelVersionAtLeast(4, 19) && !kernelVersionAtLeast(5, 10);
+    }
+
+    private static boolean kernelVersionAtLeast(int majorMin, int minorMin) {
+        String[] v = kernelRelease().split("[.-]");
+        try {
+            int major = Integer.parseInt(v[0]), minor = Integer.parseInt(v[1]);
+            return major > majorMin || (major == majorMin && minor >= minorMin);
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 
