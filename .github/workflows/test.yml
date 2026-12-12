@@ -91,7 +91,7 @@ jobs:
           javac --release 8 -Xlint:all -Xlint:-options -d build/host/java-classes \
             app/src/dev/idroid/panel/InstallJobs.java tests/host/InstallJobsTest.java
           java -cp build/host/java-classes dev.idroid.panel.InstallJobsTest
-          javac --release 8 -Xlint:all -Xlint:-options -d build/host/java-classes \\
+          javac --release 8 -Xlint:all -Xlint:-options -d build/host/java-classes \
             app/src/dev/idroid/panel/PhoneDisplay.java tests/host/PhoneDisplayTest.java
           java -cp build/host/java-classes dev.idroid.panel.PhoneDisplayTest
           javac --release 8 -Xlint:all -Xlint:-options -d build/host/java-classes \
