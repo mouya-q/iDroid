@@ -4,6 +4,86 @@
 # Read-only host diagnostics for Xiaomi Mi 10 (umi) and other Android devices.
 set -eu
 
+# Prefer an on-device Termux run when possible: no ADB connection is needed.
+if [ -x /system/bin/getprop ] && [ -r /proc/cpuinfo ] && [ -n "$(/system/bin/getprop ro.product.device 2>/dev/null)" ]; then
+    ROOTED=0
+    [ "${1:-}" = --as-root ] && ROOTED=1
+    if [ "$(id -u)" -ne 0 ] && [ "$ROOTED" -eq 0 ] && command -v su >/dev/null 2>&1; then
+        quote() { printf "'%s'" "$(printf "%s" "$1" | sed "s/'/'\\\\''/g")"; }
+        BASH_BIN=$(command -v bash)
+        exec su -c "exec $(quote "$BASH_BIN") $(quote "$0") --as-root"
+    fi
+
+    section() {
+        echo
+        echo "===== $1 ====="
+    }
+
+    echo "iDroid Android host report (local Termux)"
+    echo "uid: $(id -u)  device: $(/system/bin/getprop ro.product.device)"
+    echo
+    section "Device and ROM"
+    for key in \
+        ro.product.manufacturer ro.product.brand ro.product.model \
+        ro.product.device ro.product.board ro.board.platform \
+        ro.soc.model ro.build.version.release ro.build.version.sdk \
+        ro.build.fingerprint ro.hardware.egl ro.hardware.vulkan
+    do
+        printf '%-28s %s\\n' "$key" "$(/system/bin/getprop "$key")"
+    done
+
+    section "Linux kernel"
+    uname -a
+    printf 'kernel release: '
+    uname -r
+
+    section "CPU"
+    grep -m1 -E '^(Processor|CPU architecture|CPU implementer|CPU part|Features)' /proc/cpuinfo
+    grep -m1 '^Features' /proc/cpuinfo
+
+    section "KGSL device"
+    ls -lZ /dev/kgsl-3d0 /dev/kgsl-3d1 2>&1
+    for f in \
+        /sys/class/kgsl/kgsl-3d0/gpu_model \
+        /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage \
+        /sys/class/kgsl/kgsl-3d0/max_gpuclk \
+        /sys/class/kgsl/kgsl-3d0/devfreq/cur_freq \
+        /sys/class/kgsl/kgsl-3d0/devfreq/max_freq \
+        /sys/class/kgsl/kgsl-3d0/devfreq/min_freq
+    do
+        [ -r "$f" ] && printf '%s: %s\\n' "$f" "$(cat "$f" 2>/dev/null)"
+    done
+
+    section "Memory"
+    grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
+    cat /proc/swaps 2>/dev/null
+
+    section "Display"
+    wm size
+    wm density
+    settings get system peak_refresh_rate
+    settings get system min_refresh_rate
+    dumpsys display 2>/dev/null | grep -E 'mCurrentDisplayMode|supportedModes|refreshRate|modeId' | head -40
+
+    section "System graphics driver"
+    pm list features 2>/dev/null | grep -i -E 'vulkan|opengl|gpu' | head -80
+    dumpsys SurfaceFlinger 2>/dev/null | grep -i -E 'GLES|Vulkan|Adreno|renderer' | head -40
+    if command -v cmd >/dev/null 2>&1; then
+        cmd gpu vkjson 2>&1 | head -120
+    fi
+
+    section "Vulkan tooling"
+    if command -v vulkaninfo >/dev/null 2>&1; then
+        vulkaninfo --summary 2>&1 | head -120
+    else
+        echo "vulkaninfo is not installed; iDroid's in-app GPU probe remains authoritative"
+    fi
+
+    section "KGSL kernel messages"
+    dmesg 2>/dev/null | grep -i -E 'kgsl|adreno|gpu hang|gpu fault|iommu' | tail -80
+    exit 0
+fi
+
 ADB=${ADB:-adb}
 SERIAL=${1:-${ANDROID_SERIAL:-}}
 
