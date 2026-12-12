@@ -48,7 +48,7 @@ final class Gpu {
      * for this device and must not be silently selected.
      */
     static boolean required(Context c) {
-        return "umi".equalsIgnoreCase(android.os.Build.DEVICE);
+        return GpuPolicy.required(android.os.Build.DEVICE);
     }
 
 
@@ -224,7 +224,7 @@ final class Gpu {
         // Adreno 650 is the target host GPU on umi. Try the packaged Turnip/KGSL path first
         // even after a prior system-driver boot; keep Qualcomm's driver as the diagnostic
         // fallback if Turnip cannot create a compatible Vulkan device.
-        boolean firstTurnip = carried && (required(c) || last);
+        boolean firstTurnip = GpuPolicy.firstTurnip(android.os.Build.DEVICE, carried, last);
         List<Boolean> order = new ArrayList<>();
         order.add(firstTurnip);
         if (carried) order.add(!firstTurnip);
