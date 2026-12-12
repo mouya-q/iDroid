@@ -167,7 +167,7 @@
     <string name="settings_turnip_safe">Safe (No UBWC)</string>
     <string name="settings_turnip_ubwc_hint">UBWC On + Flag Hint</string>
     <string name="settings_turnip_ubwc">UBWC On</string>
-    <string name="settings_turnip_sysmem">Sysmem Fallback</string>
+    <string name="settings_turnip_sysmem">GPU Sysmem (No GMEM)</string>
     <string name="settings_feedback">Report a problem</string>
     <string name="settings_feedback_detail">On GitHub: a bug report, a question or an idea</string>
     <string name="settings_logs">Share logs</string>
