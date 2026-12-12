@@ -38,7 +38,7 @@ name: Test
 
 on:
   push:
-    branches: [main, 'ci/**']
+    branches: [main, 'ci/**', 'device/**']
     paths-ignore: ['site/**', '**/*.md', '.github/ISSUE_TEMPLATE/**', '.github/prompts/**']
   pull_request:
     paths-ignore: ['site/**', '**/*.md', '.github/ISSUE_TEMPLATE/**', '.github/prompts/**']
