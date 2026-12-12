@@ -79,9 +79,10 @@ final class Gpu {
         }
 
         static TurnipMode current(Context c) {
-            String saved = c.getSharedPreferences("panel", Context.MODE_PRIVATE).getString(PREF, SAFE.name());
+            String fallback = GpuPolicy.defaultTurnipMode(android.os.Build.DEVICE);
+            String saved = c.getSharedPreferences("panel", Context.MODE_PRIVATE).getString(PREF, fallback);
             try { return valueOf(saved); }
-            catch (IllegalArgumentException e) { return SAFE; }
+            catch (IllegalArgumentException e) { return valueOf(fallback); }
         }
 
         void save(Context c) {
