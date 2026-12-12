@@ -24,6 +24,15 @@ public final class GpuPolicyTest {
         check(GpuPolicy.firstTurnip("cmi", true, true),
                 "other devices may reuse a previously successful Turnip choice");
 
+        check("SYSMEM".equals(GpuPolicy.defaultTurnipMode("umi")),
+                "umi must start Turnip in sysmem mode during Adreno 650 bring-up");
+        check("SYSMEM".equals(GpuPolicy.defaultTurnipMode("UMI")),
+                "Umi sysmem default must be case-insensitive");
+        check("SAFE".equals(GpuPolicy.defaultTurnipMode("cmi")),
+                "other devices keep the established safe no-UBWC default");
+        check("SAFE".equals(GpuPolicy.defaultTurnipMode(null)),
+                "unknown devices keep the established safe no-UBWC default");
+
         System.out.println("GpuPolicyTest: all checks passed");
     }
 }
