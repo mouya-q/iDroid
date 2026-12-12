@@ -63,17 +63,17 @@ not be confused with a missing required Vulkan feature or a reason to accept CPU
 iDroid runs as an ordinary Android app and uses the Android host kernel. It does not replace
 the Xiaomi kernel with XNU, nor can an app-level device profile make an old kernel compatible.
 
-The current setup gate requires:
+The tested baseline remains:
 
 - Linux 5.10 or later when the CPU does not expose pointer authentication;
 - Linux 5.13 or later on a pointer-authentication CPU, unless the kernel has the
   `PR_PAC_SET_ENABLED_KEYS` backport (as on some Android 5.10 GKI builds).
 
-A previously supplied boot image was identified as Linux `4.19.157`. If that image is the
-one currently booted, it is below either supported kernel floor and iDroid will reject the
-device at setup. Verify the live value with `uname -r`; do not bypass this check. A real fix
-requires a supported Android kernel for `umi` and its matching vendor modules/device tree,
-not a spoofed version string.
+The current Mi 10 reports Linux `4.19.157` without `paca`. The setup gate now allows this
+specific `umi` / no-PAuth combination through an **experimental** path, marked amber in the
+UI, so the actual host and GPU checks can run. This is not general 4.19 support: syscalls,
+seccomp behaviour, process management and KGSL still need device-side validation. The
+runtime probe and boot result, not a spoofed release string, decide what works.
 
 ## Collecting a host report
 
