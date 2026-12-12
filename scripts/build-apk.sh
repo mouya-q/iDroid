@@ -12,6 +12,24 @@ BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)"
 JAR="$SDK/platforms/android-36/android.jar"
 [ -f "$JAR" ] || JAR="$(ls "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)"
 O=build/apk
+
+# A Xiaomi Mi 10 build must never be produced without its Adreno 650 Vulkan path.
+# scripts/build-gpu.sh umi builds the host, Metal bundle and bundled Turnip driver.
+if [ "${IDROID_REQUIRE_TURNIP:-0}" = 1 ]; then
+  for required in \
+    build/gpu/host/bin/gpu-host \
+    build/gpu/host/lib/libreims_vgpu.so \
+    build/gpu/dist/bin/reims-vgpu-compile \
+    build/gpu/bundle/reims-graphics.bundle/reims-graphics \
+    build/gpu/driver/libvulkan_freedreno.so \
+    build/gpu/driver/libidroid_vulkan.so; do
+    if [ ! -s "$required" ]; then
+      echo "build-apk.sh: required Xiaomi Mi 10 GPU component is missing: $required" >&2
+      echo "Run scripts/build-gpu.sh umi first." >&2
+      exit 1
+    fi
+  done
+fi
 # The version, from git: the name is the last tag's ("v0.3" makes 0.3), with what came after
 # it as git describe says it ("0.3-2-gabc1234", "-dirty" with uncommitted changes); the code
 # is the number of commits, which only grows. Without git (a source archive) VERSION_NAME and
