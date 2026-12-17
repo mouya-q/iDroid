@@ -99,9 +99,12 @@ ANDROID_SERIAL=YOUR_SERIAL scripts/probe-umi.sh
 
 The report is read-only. It prints the ROM/device identity, live Linux release, CPU feature
 flags, memory, display modes, KGSL device access and Android's exposed graphics information.
-A system `vulkaninfo` result is only a baseline: the app's own GPU probe remains authoritative
-because it loads the packaged Turnip through the same app linker namespace as iDroid and
-checks the exact Vulkan features requested by its Metal translator.
+The `cmd gpu vkjson` subcommand is an optional Android GPU-service diagnostic: some vendor
+ROMs do not expose it reliably, and a Binder transaction failure means this query endpoint
+failed, not that Vulkan or KGSL is unavailable. A system `vulkaninfo` result is also only a
+baseline: the app's own GPU probe remains authoritative because it loads the packaged Turnip
+through the same app linker namespace as iDroid and checks the exact Vulkan features requested
+by its Metal translator.
 
 ## Validation still required on physical hardware
 
