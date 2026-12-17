@@ -64,11 +64,19 @@ if [ -x /system/bin/getprop ] && [ -r /proc/cpuinfo ] && [ -n "$(/system/bin/get
     settings get system min_refresh_rate
     dumpsys display 2>/dev/null | grep -E 'mCurrentDisplayMode|supportedModes|refreshRate|modeId' | head -40
 
+    section "GPU service"
+    if command -v service >/dev/null 2>&1; then
+        service check gpu 2>&1 || true
+        service list 2>&1 | grep -i -E 'gpu|graphics' | head -40 || true
+    fi
+    dumpsys gpu 2>&1 | head -80 || true
+
     section "System graphics driver"
     pm list features 2>/dev/null | grep -i -E 'vulkan|opengl|gpu' | head -80
     dumpsys SurfaceFlinger 2>/dev/null | grep -i -E 'GLES|Vulkan|Adreno|renderer' | head -40
     if command -v cmd >/dev/null 2>&1; then
-        cmd gpu vkjson 2>&1 | head -120
+        echo "cmd gpu vkjson:"
+        cmd gpu vkjson 2>&1 | head -120 || true
     fi
 
     section "Vulkan tooling"
