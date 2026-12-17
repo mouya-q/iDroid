@@ -52,7 +52,7 @@
     <string name="gpu_detail_missing">The GPU probe detail was not recorded.</string>
     <string name="gpu_copy">Copy</string>
     <string name="gpu_required_no_host">This build is missing the hardware-rendering components required by Xiaomi Mi 10.</string>
-    <string name="gpu_required_refused">Adreno 650 did not pass iDroid's full Vulkan rendering checks.</string>
+    <string name="gpu_required_refused">Adreno 650 did not pass iDroid\'s full Vulkan rendering checks.</string>
     <string name="gpu_required_body">Hardware rendering is required on Xiaomi Mi 10. CPU-only rendering is disabled. Build the GPU host and package Mesa Turnip, then check files/gpu-probe.log and files/gpu-host.log.</string>
 
     <string name="background_title">Running in the background</string>
