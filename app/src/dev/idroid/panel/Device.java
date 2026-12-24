@@ -241,6 +241,15 @@ enum Device {
                 Math.min(w, h), longSide, navigation, immersive);
     }
 
+    /**
+     * The first-run default: avoid rendering above the panel's pixel grid where Auto fits exactly.
+     * Devices without an exact native fit keep the established 390-point iPhone layout.
+     */
+    static int defaultPhoneWidth(Context c) {
+        PhoneDisplay automatic = phoneDisplay(c, PhoneDisplay.AUTO, 3);
+        return automatic.autoFit() == PhoneDisplay.AutoFit.NATIVE ? PhoneDisplay.AUTO : 390;
+    }
+
     /** The persistent navigation bar in physical pixels, independent of transient visibility. */
     @android.annotation.TargetApi(30)
     private static int navigationHeight(Context c, android.view.Display display, int longSide) {

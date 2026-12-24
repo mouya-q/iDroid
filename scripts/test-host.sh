@@ -93,6 +93,7 @@ HOST_TESTS="
   framepacetest
   swapimagestest
   peerwatchtest
+  rootperftest
   objectlisttest
   keventidletest
   signalkevtest
@@ -282,6 +283,8 @@ if [ -x "$CXX" ]; then
     tests/host/vulkanadapttest.c -o build/host/vulkanadapttest
   spawn "$(dirname "$CXX")/clang" --target=aarch64-linux-android33 -std=gnu11 -O2 -static \
     tests/host/vulkanshimtest.c -o build/host/vulkanshimtest
+  spawn "$(dirname "$CXX")/clang" --target=aarch64-linux-android33 -std=gnu11 -O2 -static \
+    tests/host/rootperftest.c -o build/host/rootperftest
   link_test gpuperftest    tests/host/gpuperftest.cpp
   link_test cputopotest    tests/host/cputopotest.cpp
   link_test iosurfacetest  tests/host/iosurfacetest.cpp "$OBJ/iosurface.o"
@@ -347,6 +350,10 @@ if [ "$TARGET" = local ]; then
   for b in build/host/*; do
     [ -f "$b" ] && chmod 755 "$b"
   done
+fi
+# The root scheduler helper's targeting policy is portable and needs no Android headers.
+if [ "$TARGET" = local ] && [ ! -x build/host/rootperftest ]; then
+  "${CC_HOST:-cc}" -std=gnu11 -O2 tests/host/rootperftest.c -o build/host/rootperftest
 fi
 # fdtest, xattrtest and machotest need nothing of Android: without the NDK, this machine builds them.
 if [ "$TARGET" = local ] && [ ! -x build/host/fdtest ]; then

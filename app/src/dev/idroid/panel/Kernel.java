@@ -124,6 +124,7 @@ final class Kernel {
     private static State boot(Context c, boolean safe) {
         if (!hasFirmware(c)) return State.NO_FIRMWARE;
         if (process != null && process.isAlive()) {
+            RootPerformance.sync(c);
             if (Device.current(c).wifiBridge()) WifiLink.start(c);
             return State.RUNNING;
         }
@@ -134,6 +135,7 @@ final class Kernel {
         // A surviving guest child can still answer the panel after launchd was killed.
         // Only trust the socket when we have no launchd handle (an earlier app process).
         if (process == null && panelAnswers(c)) {
+            RootPerformance.sync(c);
             Device current = Device.current(c);
             if (current == Device.MAC) activeMacPanelSpec = savedMacPanelSpec(c);
             if ((current == Device.PHONE || current == Device.MAC) && video == null)
@@ -155,6 +157,7 @@ final class Kernel {
             return State.RUNNING;
         }
         WifiLink.stop();
+        RootPerformance.stop();
         synchronized (bootLock) {
             stopForBoot(c);  // what is left of a boot that no longer serves the panel
             ++generation;  // a watcher of the last boot's end belongs to that one, not this
@@ -224,7 +227,8 @@ final class Kernel {
         if (device == Device.PHONE) {
             android.content.SharedPreferences prefs = c.getSharedPreferences(PhoneDisplay.PREFS, Context.MODE_PRIVATE);
             int quality = prefs.getInt(PhoneDisplay.SCALE, 3);
-            int points = prefs.getInt(PhoneDisplay.WIDTH, 390);
+            int points = prefs.contains(PhoneDisplay.WIDTH)
+                    ? prefs.getInt(PhoneDisplay.WIDTH, 390) : Device.defaultPhoneWidth(c);
             try {
                 display = Device.phoneDisplay(c, points, quality).effective(extra);
                 // Drawn on the CPU, every pixel is the processor's to draw and the link's to
@@ -401,6 +405,7 @@ final class Kernel {
                     .redirectErrorStream(true)
                     .redirectOutput(new File(home, "ikernel.log"))
                     .start();
+            RootPerformance.sync(c);
             if (device == Device.PHONE && !safe && program.isEmpty() && !customArgs
                     && panelPrefs.getBoolean(WatchActivity.AUTO_FLOAT, false) && Device.WATCH.installed(c))
                 floatWatchBoot = thisBoot;
@@ -603,6 +608,7 @@ final class Kernel {
     }
 
     private static void switchLocked(Context c, Device d) {
+        RootPerformance.stop();
         WatchActivity.retire(c);
         synchronized (bootLock) { ++generation; }  // retire even a watcher without a Process
         BackgroundService.stop();
@@ -1030,6 +1036,7 @@ final class Kernel {
 
     /** Powers the phone off: ends every guest process. */
     static synchronized void shutdown(Context c) {
+        RootPerformance.stop();
         BackgroundService.stop();
         WifiLink.stop();
         ExitReport.finish();

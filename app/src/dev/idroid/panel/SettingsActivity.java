@@ -1587,8 +1587,9 @@ public final class SettingsActivity extends Activity {
         LinearLayout g;
         if (Device.current(this) == Device.PHONE) {
             android.content.SharedPreferences prefs = getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE);
-            PhoneDisplay display = Device.phoneDisplay(this, prefs.getInt(PhoneDisplay.WIDTH, 390),
-                    prefs.getInt(PhoneDisplay.SCALE, 3));
+            int points = prefs.contains(PhoneDisplay.WIDTH)
+                    ? prefs.getInt(PhoneDisplay.WIDTH, 390) : Device.defaultPhoneWidth(this);
+            PhoneDisplay display = Device.phoneDisplay(this, points, prefs.getInt(PhoneDisplay.SCALE, 3));
             phoneDisplay = display;
             LinearLayout screen = group(getString(R.string.phone_display));
             phoneZoomDetail = row(screen, getString(R.string.phone_zoom), pointsLabel(display.requestedWidth, display),
@@ -1711,6 +1712,12 @@ public final class SettingsActivity extends Activity {
         ui.switchRow(g, getString(R.string.settings_performance),
                 getString(R.string.settings_performance_detail), PerformanceOverlay.enabled(this),
                 (button, checked) -> PerformanceOverlay.setEnabled(this, checked));
+        if (Device.current(this) == Device.PHONE) {
+            LinearLayout rootBoost = group(null);
+            ui.switchRow(rootBoost, getString(R.string.settings_root_performance),
+                    getString(R.string.settings_root_performance_detail), RootPerformance.enabled(this),
+                    (button, checked) -> RootPerformance.setEnabled(this, checked));
+        }
         if (Gpu.carriesBundledDriver(this)) {
             List<Gpu.DriverMode> modes = Gpu.driverModes(this);
             Gpu.DriverMode driver = Gpu.DriverMode.current(this);

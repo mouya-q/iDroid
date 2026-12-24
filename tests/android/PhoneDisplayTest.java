@@ -76,13 +76,13 @@ public final class PhoneDisplayTest {
         if (!new PhoneDisplay(406, 2).spec().equals("812x1756@2")) throw new AssertionError();
         if (!new PhoneDisplay(406, 3, false, 1220, 2712).spec().equals("1218x2706@3"))
             throw new AssertionError("406 pt on a tall phone");
-        // A 1080 x 2340 panel (Galaxy A56 / S25): 360 pt at 3x is its own pixels, 390 pt draws more.
-        PhoneDisplay a56 = new PhoneDisplay(360, 3, false, 1080, 2340);
-        if (!a56.spec().equals("1080x2340@3") || !a56.nativeFit()) throw new AssertionError(a56.spec());
-        PhoneDisplay a56Auto = new PhoneDisplay(PhoneDisplay.AUTO, 3, false, 1080, 2340);
-        if (a56Auto.requestedWidth != PhoneDisplay.AUTO || !a56Auto.spec().equals("1080x2340@3")
-                || !a56Auto.nativeFit() || a56Auto.autoFit() != PhoneDisplay.AutoFit.NATIVE)
-            throw new AssertionError(a56Auto.spec());
+        // Xiaomi Mi 10 (umi): Auto should render its 1080 x 2340 panel at 360 pt @ 3x, 1:1.
+        PhoneDisplay mi10 = new PhoneDisplay(360, 3, false, 1080, 2340);
+        if (!mi10.spec().equals("1080x2340@3") || !mi10.nativeFit()) throw new AssertionError(mi10.spec());
+        PhoneDisplay mi10Auto = new PhoneDisplay(PhoneDisplay.AUTO, 3, false, 1080, 2340);
+        if (mi10Auto.requestedWidth != PhoneDisplay.AUTO || !mi10Auto.spec().equals("1080x2340@3")
+                || !mi10Auto.nativeFit() || mi10Auto.autoFit() != PhoneDisplay.AutoFit.NATIVE)
+            throw new AssertionError(mi10Auto.spec());
         PhoneDisplay fhd20x9Auto = new PhoneDisplay(PhoneDisplay.AUTO, 3, false, 1080, 2400);
         if (!fhd20x9Auto.spec().equals("1080x2400@3") || !fhd20x9Auto.nativeFit()
                 || fhd20x9Auto.autoFit() != PhoneDisplay.AutoFit.NATIVE)
@@ -153,8 +153,8 @@ public final class PhoneDisplayTest {
         PhoneDisplay unknownAuto = new PhoneDisplay(PhoneDisplay.AUTO, 3, false, 0, 0);
         if (!unknownAuto.standard() || unknownAuto.autoFit() != PhoneDisplay.AutoFit.FALLBACK)
             throw new AssertionError(unknownAuto.spec() + " " + unknownAuto.autoFit());
-        PhoneDisplay a56Stock = new PhoneDisplay(390, 3, false, 1080, 2340);
-        if (!a56Stock.spec().equals("1170x2538@3") || a56Stock.nativeFit()) throw new AssertionError(a56Stock.spec());
+        PhoneDisplay mi10Stock = new PhoneDisplay(390, 3, false, 1080, 2340);
+        if (!mi10Stock.spec().equals("1170x2538@3") || mi10Stock.nativeFit()) throw new AssertionError(mi10Stock.spec());
         if (new PhoneDisplay(360, 3).nativeFit()) throw new AssertionError("no panel, no native fit");
         // ikernel refuses a --phone-display width it does not know, and iOS does not boot: these
         // are the widths kernel/identity.cpp accepts and tests/host/identitytest.cpp checks.

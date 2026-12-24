@@ -114,6 +114,33 @@ std::vector<GpuPolicy> sm8735() {
   return {{2035000, {6, 7}}, {2800000, {4, 5}}, {3000000, {1, 2, 3}}, {3210000, {0}}};
 }
 
+// Representative Snapdragon 865 (SM8250) topology: 4 efficiency cores, 3 performance cores,
+// and one prime core, exposed as three cpufreq policies.
+std::vector<GpuPolicy> sm8250() {
+  return {{1800000, {0, 1, 2, 3}}, {2420000, {4, 5, 6}}, {2840000, {7}}};
+}
+
+void test_snapdragon865_plan() {
+  const std::vector<GpuPolicy> policies = sm8250();
+  GpuPlan full = gpu_plan(policies, {0, 1, 2, 3, 4, 5, 6, 7});
+  check(full.has_p_cores && joined(full.cpus) == "4,5,6,7",
+        "Snapdragon 865 keeps the three performance cores and prime core as its P set");
+  check(full.min_khz == 1800000 && full.max_khz == 2840000,
+        "Snapdragon 865 plan retains the efficiency-to-prime frequency range");
+
+  GpuPlan foreground = gpu_plan(policies, {4, 5, 6, 7});
+  check(foreground.has_p_cores && joined(foreground.cpus) == "4,5,6,7",
+        "a foreground cpuset that excludes the efficiency cluster keeps the complete P set");
+
+  GpuPlan background = gpu_plan(policies, {0, 1, 2, 3});
+  check(!background.has_p_cores,
+        "a background cpuset restricted to the efficiency cluster does not pin frame workers");
+
+  GpuPlan narrowed = gpu_plan(policies, {4, 5, 6});
+  check(narrowed.has_p_cores && joined(narrowed.cpus) == "4,5,6",
+        "three live P cores remain sufficient when Android excludes the prime core");
+}
+
 void test_parse_cpulist() {
   check(joined(gpu_parse_cpulist("0-3,5,7")) == "0,1,2,3,5,7", "a cpulist's ranges and singles");
   check(joined(gpu_parse_cpulist("0-3\n")) == "0,1,2,3", "a cpulist's trailing newline");
@@ -1722,6 +1749,7 @@ void test_mt6899_no_import_worker_placement() {
 int main() {
   test_parse_cpulist();
   test_plan_of_the_phone();
+  test_snapdragon865_plan();
   test_no_plan();
   test_online_cpus();
   test_cpuset_and_online();
