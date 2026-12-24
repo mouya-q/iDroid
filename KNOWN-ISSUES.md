@@ -130,6 +130,10 @@ helper lane, where the slower sampled path would read the correct texel. A plain
 `[[color(n)]]` fetch that does not feed a derivative is unaffected; the fault needs that
 narrow shader shape and a triangle edge in the same pixel.
 
+### Device-specific notes
+
+- [Xiaomi Mi 10 (`umi`)](docs/devices/xiaomi-mi-10.md): native display sizing and Snapdragon 865 CPU-placement coverage are included; Adreno 650 Vulkan compatibility still requires a probe on the actual ROM and driver.
+
 That is the case when the guide's "Graphics" item says the GPU cannot draw for iOS. To ask for a
 GPU, give its tracking issue a 👍 or write in
 [Discussions](https://github.com/tiann/iDroid/discussions/categories/ideas), rather than opening

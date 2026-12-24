@@ -337,6 +337,9 @@
     <string name="settings_turnip_sysmem">Sysmem Fallback</string>
     <string name="settings_performance">Performance overlay</string>
     <string name="settings_performance_detail">Delivered frame rate, screen refresh and guest target</string>
+    <string name="settings_root_performance">Root scheduler boost</string>
+    <string name="settings_root_performance_detail">Use root to raise iDroid GPU frame threads, backboardd and SpringBoard to nice -8; request uclamp.min 384/1024 where the kernel supports it. Original values are restored when disabled. No CPU/GPU clock locks or thermal overrides.</string>
+    <string name="settings_root_performance_failed">Root performance boost unavailable: %1$s</string>
     <string name="settings_feedback">Report a problem</string>
     <string name="settings_feedback_detail">On GitHub: a bug report, a question or an idea</string>
     <string name="feedback_prefill">Open bug report with these details</string>
